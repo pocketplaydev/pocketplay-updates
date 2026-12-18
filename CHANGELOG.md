@@ -2,6 +2,20 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33
+
+### New
+- **Console menus:** DS style, DSi style and 3DS style now open on a home menu with the look and feel of the console's, instead of the plain game list. Tap a game to choose it, tap it again to play, and hold it for its menu. Arrow keys or a controller's d-pad also move between games.
+- **DS style:** two screens. The upper screen has a clock, this month's calendar and the chosen game; the lower screen has your games, a big Play button, All games, Add games and Settings.
+- **DSi style:** the chosen game on a large card above a ribbon of games. Slide the ribbon and the game under the frame in the middle is chosen; a bar below shows where you are. Add games sits at the end of the ribbon.
+- **3DS style:** a banner for the chosen game with a slow depth effect, above a grid of tiles. Make the tiles bigger or smaller with + and −, and tap All to show one console at a time.
+- **All games** opens the full list with search and filters, and **Menu** (or Back) returns to the console menu. A new version or a problem report shows on the menu too.
+- Settings → Look → **Console menu** turns the menus off and keeps the theme's colours on the full list.
+
+### Changed
+- Sideways, each console menu puts its two screens side by side.
+- How to play describes the console menus.
+
 ## 1.32.1
 
 ### New
