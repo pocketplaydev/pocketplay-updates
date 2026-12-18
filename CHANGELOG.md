@@ -18,6 +18,8 @@ Every version of Pocket Play, newest first. Each version is a release on GitHub,
 - DS style: the POCKET PLAY label no longer wraps onto two lines next to the update button.
 - With no games, Find is greyed out instead of opening an empty panel.
 - DSi style: after adding your first game, the ribbon chooses it instead of staying on the +.
+- Console menus, update button: when a check finds a new version, its card now opens on the menu (it opened in the hidden game list before). Tapping again while it checks no longer starts a second check, and the tap sounds once.
+- The first 1.33.2 file published didn't open the game list. If you installed it, download PocketPlay-1.33.2.apk again from the releases page and install it over the app: your games and saves stay.
 
 ## 1.33.1
 
