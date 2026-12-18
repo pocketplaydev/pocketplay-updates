@@ -2,6 +2,16 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.3
+
+### Changed
+- Console menus: tapping outside the Find panel (or the update, problem report and game pack panels) closes it and goes back to the menu.
+
+### Fixed
+- Console menus: the search box, the filters and Done in Find couldn't be tapped. Taps went through the panel to the menu behind it.
+- The search box showed two clear (×) buttons; it shows one.
+- Search: a partly typed "Pokémon" (po, pok, poke…) now finds the Pokémon games; it found nothing until the whole word was typed.
+
 ## 1.33.2
 
 ### New
