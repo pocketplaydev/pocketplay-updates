@@ -2,6 +2,20 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.1
+
+### New
+- **Find** in the DS, DSi and 3DS style menus: the search box and every filter (Pokémon or other games, favourites, a console, games with a save) in a panel. A dot on Find shows when a search or filter is on, and Back clears them.
+- **Update button** at the top of the console menus. It checks for a new version, and when there is one it shows the update right on the menu.
+- A problem report or a missing game pack shows as a notice on the console menus; tap it to open it.
+- **More sounds for each console menu,** in the style of its theme: choosing a game, the DSi ribbon ticking as games pass the frame, holding a game, opening and closing a panel, making 3DS tiles bigger or smaller, reaching the end of the games, and a chime when an update or a notice appears.
+- **Play button** in DSi style and 3DS style, like DS style has. It reads Add games when the + is chosen.
+
+### Changed
+- DS, DSi and 3DS style always use their console menu: the All games button, the Menu button and the Console menu switch in Settings are gone. Continue playing and Recently played aren't part of these themes.
+- 3DS style: Find replaces the console button.
+- DSi style and 3DS style: tapping a game only chooses it; Play starts it.
+
 ## 1.33
 
 ### New
