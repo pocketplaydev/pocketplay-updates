@@ -1,0 +1,97 @@
+# Changelog
+
+Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
+
+## 1.32
+
+### New
+- **Theme creator:** Settings → Look → Create a theme. Choose a background, a colour for cards and panels, an accent, a background pattern (plain, glow, dots, grid, lines, diagonal or a top band), round or square corners and the button sounds, or start from an idea such as Ocean or Paper. The game list shows each change as you make it. Keep up to 12 themes of your own, and edit or delete them later.
+- **Settings in categories:** Look, Game list, Sound, Saves & storage, Problem report and Help, each on a page of its own. Sound has a sample button.
+
+### Changed
+- How to play and About, terms and privacy take on the game list's theme.
+- Customize from 1.31 is replaced by the theme creator.
+
+### Fixed
+- Holding the phone sideways, the search bar at the top didn't reach the edges of the screen once you scrolled down.
+- Opening a game showed the console without a game for a moment. The loading screen now stays until the game has drawn its first pictures.
+
+## 1.31
+
+### New
+- Settings → Customize: an accent colour, a plain or tinted background, and round or square corners.
+- Every theme has its own button sounds, the standard theme too.
+
+### Changed
+- The loading screen is always on; its switch is gone.
+- All shelves share one colour: the theme's.
+- The problem report moved to Settings.
+
+### Fixed
+- The loading screen flickered when a game opened.
+- The last filter on the right stayed faded after scrolling to it.
+
+## 1.30
+
+### New
+- 3DS style theme, with rising bubbles and games that come forward and tilt when touched.
+- Button sounds for the DS, DSi and 3DS style themes and the Pokémon themes (Settings → Button sounds).
+
+### Changed
+- DS style and DSi style move like a console menu: a drifting background, games that slide or bounce in, and a highlight on the game you touch. Animations off stops it all.
+- How to play and About are separate: each shows only its own pages.
+- The ? button at the top of the game list is gone. How to play and About are in Settings → Help.
+
+## 1.29
+
+### New
+- Themes for the game list: DS style, DSi style, and the Pokémon themes Poké Ball, Pikachu, Pokédex, Master Ball and Emerald.
+- Settings (the gear at the top right): the theme, Saves & storage, switches for the Continue card, Recently played, the loading screen and animations, and Help.
+
+## 1.28
+
+### New
+- Remove several games at once in Saves & storage.
+- Each game in Saves & storage shows its console, its size and when you last played it, with a warning when space runs low.
+- Game packs: Choose what fits picks the games that fit on the phone.
+- Removing a game says how much space it freed.
+
+### Changed
+- The ? button opens About first.
+
+### Fixed
+- Odd save data no longer breaks the list of saves.
+- Small text fixes.
+
+## 1.27
+
+### New
+- Download a game pack from a link: Add games → Download a game pack. Google Drive and Dropbox links work, and a dropped connection carries on.
+- A loading screen when a game opens.
+
+### Changed
+- Livelier shelves, simpler headings and add buttons.
+
+### Fixed
+- Searching in shelf view.
+- Clearer messages when a download breaks off.
+
+## 1.26
+
+### New
+- An update button at the top of the game list.
+- Every emulator setting in Menu → Play → Emulator settings.
+- Official icons for Pokémon spin-off games.
+
+### Changed
+- Shelves sorted by generation keep other games apart, and the shelves look new.
+
+### Fixed
+- The selected filter no longer shows a box around it.
+
+## 1.25
+
+### New
+- Updates from the internet: Pocket Play checks for new versions and installs them when you tap Update.
+- The support email in About, the terms and the privacy policy.
+- Official icons for Pokémon games.
