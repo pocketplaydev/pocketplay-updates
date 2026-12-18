@@ -2,6 +2,16 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.32.1
+
+### New
+- **DS, DSi and 3DS style look more like a console menu:** a status bar at the top with the time, the date and the phone's battery, styled for each console.
+- **DS style:** the Continue card is framed like the top screen, and a hinge separates it from the game list below.
+- **DSi style and 3DS style:** Recently played centres one game at a time, makes it bigger and shows its name above it. DSi style uses a speech balloon; 3DS style adds a glowing frame.
+
+### Changed
+- Mini updates such as this one are numbered 1.32.1, 1.32.2 and so on. The next full update is 1.33.
+
 ## 1.32
 
 ### New
