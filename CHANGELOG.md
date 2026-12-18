@@ -2,6 +2,23 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.2
+
+### New
+- **Dark mode for DS, DSi and 3DS style:** Settings → Look → Console menu colours: Light, Dark, or Match phone, which follows your phone's dark theme. The menus, the moving background, Find and Settings all turn dark.
+- Find shows how many games match while you search.
+
+### Changed
+- DS style: tapping the chosen game again no longer starts it. Play starts it, as in DSi style and 3DS style.
+- The Settings button on the console menus is a gear.
+
+### Fixed
+- Find: typing a search no longer turns the console menu sideways and moves the panel when the phone's keyboard opens.
+- 3DS style: the tiles keep their size while you type in Find.
+- DS style: the POCKET PLAY label no longer wraps onto two lines next to the update button.
+- With no games, Find is greyed out instead of opening an empty panel.
+- DSi style: after adding your first game, the ribbon chooses it instead of staying on the +.
+
 ## 1.33.1
 
 ### New
