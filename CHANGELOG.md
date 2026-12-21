@@ -2,6 +2,17 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.5
+
+### New
+- **Every game has its own sound on the console menus:** in DS, DSi and 3DS style, choosing a game plays its sound along with its moving picture. Tap it again to hear it again.
+  - 3DS games play the sound of the banner in your own game file.
+  - All other games get a short jingle made for them, in the voice of their console and to match their picture: fire, water, leaves, lightning, stars...
+- Settings → Sound → Game sounds turns them off.
+
+### Changed
+- Pokémon Blue's picture shows Squirtle next to Red.
+
 ## 1.33.4
 
 ### New
