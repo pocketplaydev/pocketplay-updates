@@ -2,6 +2,14 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.8
+
+### Added
+- **Edit layout: a button that minimizes the panel**, so you can see and move everything. It stays small until you open it again.
+
+### Fixed
+- **3DS games' moving pictures: textures.** Pictures that were blurred, in the wrong place, stretched or missing: they are now placed as each game's file says, drawn with full precision on phones, and mirror-like surfaces, bumps and borders are drawn too.
+
 ## 1.33.7
 
 ### Fixed
