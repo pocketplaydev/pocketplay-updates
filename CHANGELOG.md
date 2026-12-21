@@ -2,6 +2,11 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.34
+
+### Fixed
+- **Auto-hide top bar:** only a tap or swipe at the top edge of the screen brings the bar back. Touching or swiping lower down, also on the game picture, no longer shows it.
+
 ## 1.33.9
 
 ### Added
