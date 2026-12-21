@@ -2,6 +2,26 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.9
+
+### Added
+- **A progress bar while a game is added.** A slim bar at the bottom shows the name and how far it is, for single games and for game packs (with a Stop button). You can go on looking through your games meanwhile.
+- **More than 130 new icons for cartridges**: mushrooms, animals, food, weapons and tools, vehicles, sport, faces, every letter A–Z and the numbers 0–9. They are sorted in groups, with buttons that jump to each group.
+- **Big screen: buttons can lie on the picture.** Put them there with Edit layout; they stay visible (darker, with a bright edge, so they show on any picture) and they work, also on the DS and 3DS touch screen.
+
+### Fixed
+- **Saves when the phone is full.** A save that could not be written completely could take the place of the good one. The old save now stays until the new one is stored, Pocket Play tells you, and it keeps trying.
+- **Exiting a game** always works, also when the moment for "Continue where you left off" could not be kept (large 3DS games). The app says so and asks first.
+- **Adding games:** two games added at the same time no longer get mixed up. Compressed files (.zip, .7z, .rar) and other large files are no longer added as a DS game that doesn't start; the app tells you what to do. Space used by a game that was still being copied when the app closed is freed.
+- **The list of your games** is kept twice, so it survives a phone that switches off at the wrong moment, and the game list always shows.
+- **Backups** with large save states no longer fail for lack of memory, and nothing is restored when there is no room to keep a copy of your current saves.
+- **Restore** of an older save keeps all the other older versions.
+- **Back button in Edit layout** asks to keep the layout instead of asking to exit the game.
+- **Controllers and keyboards:** a button held while the menu opened no longer stays pressed.
+- **Multiplayer:** the search for games and hosting go on after the Wi-Fi drops for a moment, and a wrong address can no longer close the app.
+- **Imported save files** are checked before the game stops, and exporting before the first in-game save tells you so.
+- Searching while names are highlighted no longer shows stray text, and Enter opens the game you typed, not the one before.
+
 ## 1.33.8
 
 ### Added
