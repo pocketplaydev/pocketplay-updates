@@ -2,6 +2,19 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.6
+
+### Changed
+- **Every DS and 3DS game shows its own official icon**, not only the Pokémon ones. Game Boy, Color and Advance games have no icon in their file, so they keep the drawn ones.
+- **Choosing a Game Boy, Color, Advance or DS game plays a start-up sound for its console.** 3DS games still play their own sound.
+- **Use your own start-up sounds:** Settings → Sound → Start-up sounds takes a sound file from your phone for each console.
+- Cartridges show only the game's icon; the name is always next to them or on the upper screen.
+- Names are tidier: "The Legend of Zelda" instead of "Legend of Zelda, The", no release numbers in front, and long names aren't cut off.
+
+### Fixed
+- 3DS games' moving pictures that were tilted or had missing or wrong colours.
+- Drawn pictures on the upper screen that were plain white.
+
 ## 1.33.5
 
 ### New
