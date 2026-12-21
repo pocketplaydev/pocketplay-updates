@@ -2,6 +2,13 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.7
+
+### Fixed
+- **Buttons that moved slightly after an update.** The app now remembers where each button and the screen really are, so a layout from Edit layout stays exactly where you put it.
+- Opening a game while Android's bars were still showing could push buttons near the edge inwards until the game was closed.
+- The first time you moved one button, the others could change size or place.
+
 ## 1.33.6
 
 ### Changed
