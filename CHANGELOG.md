@@ -2,6 +2,14 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.33.4
+
+### New
+- **Moving 3D pictures on the console menus:** in DS, DSi and 3DS style, the upper screen now shows the chosen game in moving 3D.
+  - 3DS games show the animated banner from your own game file, like the console's menu does.
+  - Game Boy, Game Boy Color, Game Boy Advance and DS games get a scene made from their own picture: it is cut out in 3D with the game's name in raised letters, over a moving glow with embers, bubbles, leaves or stars.
+- Settings → Look → Animations off keeps these pictures still.
+
 ## 1.33.3
 
 ### Changed
