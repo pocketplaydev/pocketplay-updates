@@ -2,6 +2,15 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.34.1
+
+### Fixed
+- **Per-game settings** (formerly "This game only") now also cover the on-screen controls layout (Edit layout) and the DS/3DS screen layout. Changes made for one game no longer carry over to other games. Turning it off brings back the shared layout.
+- **Console menus:** the chosen game's picture keeps the same size from game to game, whatever the length of the name.
+
+### Changed
+- Menu names now use the terms common in emulators, for example Full screen, Auto save state, Save file, Scaling filter, Console skin, On-screen controls, Controller mapping, Haptic feedback, Core options, Internal resolution, CPU clock speed, Graphics API, Asynchronous shaders and Accurate multiplication.
+
 ## 1.34
 
 ### Fixed
