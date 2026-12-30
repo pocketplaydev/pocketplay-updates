@@ -2,6 +2,28 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.35
+
+### Added
+- **Button styles** for the on-screen controls of every console: Classic, Flat, Outline, Glass, Colour, Neon, Pixel and Minimal, and three D-pad styles.
+- **Vertical L/R:** L and R as tall tabs at the sides of the screen (GBA, DS and 3DS).
+- **Screen border:** switch the frame around the picture off, or change its thickness.
+- **Hide buttons:** an eye in the top bar hides or shows all on-screen buttons while you play. Menu → Controls → Hide single buttons hides only the ones you choose.
+- **Folders** on the game menu. Hold a game and drag it onto another game or a folder. Folders have a name and a colour.
+- **A wrench for each game:** hold a game's icon and let go, and a wrench next to it opens that game's settings.
+- **Background music** on the game menu, a different tune for each style, with a switch and a volume (Settings → Sound).
+
+### Changed
+- **Windows that slide up** on the game menu (a game's settings, folders, Icon, Performance, Find) close when you pull them down.
+- **Layout editor:** a larger size slider, a button for each item, undo and redo, arrows for small steps, and a corner to pull for resizing.
+- **The game menu has three styles:** DS (now the default), DSi and 3DS. The other themes and Create a theme for the menu are gone. Your game skins stay.
+- **Icons without the cartridge.** Games show their own icon; the icon designer now has a picture, a background and a colour.
+- **3DS style:** much bigger icons, up to one at a time.
+- **DS style:** a new upper screen with a square clock, a calendar and a window for the chosen game.
+- **Fonts** made for each style, and **Settings** that look like the console you chose.
+- **3D pictures** of GB, GBC, GBA and DS games no longer have the name written below them.
+- More movement in the menus, in the manner of each console. Settings → Look → Animations switches it off.
+
 ## 1.34.1
 
 ### Fixed
