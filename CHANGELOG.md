@@ -2,6 +2,15 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.36.1
+
+### Changed
+- **Sideways (DS, 3DS and GBA):** the D-pad and face buttons stand a little further from the phone's edges, and L and R are bigger. Layouts you arranged yourself keep their places.
+
+### Fixed
+- **D-pad:** the light on a pressed direction now has the D-pad's own shape and size, on every console and in every D-pad and button style. With the Outline and Minimal styles it is easy to see on light consoles too.
+- **Game Boy:** the picture stays much bigger with a thick screen border.
+
 ## 1.36
 
 ### Changed
