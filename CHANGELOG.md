@@ -2,6 +2,21 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.37
+
+### Added
+- **Native mode for 3DS games**, on phones with Android 11 or newer (64-bit). The game runs as code made for your phone, which is faster and steadier than the normal mode. Pocket Play asks the first time you open a 3DS game. Setting up takes about 5 to 10 minutes, once per game, and you can stop it and play in the normal mode at any time.
+  - In-game saves are the same in both modes. Save states stay with the mode they were made in.
+  - Turn it on or off per game: hold the game → Performance, or ☰ → Emulation → Native mode.
+  - Multiplayer uses the normal mode: the game restarts in it by itself. Rewind isn't available in native mode.
+  - A game that can't run in native mode opens in the normal mode.
+
+### Fixed
+- **Core options** (☰ → Emulation), the list with all settings of a console's emulator, is back.
+- Tapping the Pocket Play icon while a game runs goes back to the game. It used to close it.
+- The picture could freeze with fast forward and frameskip on together.
+- **3DS:** Pocket Play notices when you save in the game: it shows “Saved ✓”, and the question when you exit is right. It no longer offers to continue from a kept moment that is older than your in-game save.
+
 ## 1.36.1
 
 ### Changed
