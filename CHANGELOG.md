@@ -2,6 +2,20 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.36
+
+### Changed
+- **Better default positions** for the screens and buttons in every screen layout (DS, 3DS and GBA). Sideways, the pictures are bigger and the D-pad and face buttons stand at the same height. Upright, the screens sit closer to the buttons, which keep clear of the phone's lower edge. Layouts you arranged yourself stay as they are; Edit layout → Reset all gives you the new positions.
+- **Screen borders with separate screens:** a thicker border now takes its room from the picture. The frames keep their size and the space between them, and no longer cover each other, the buttons or the edge of the phone. Thin borders have clean corners, and the border stays equally thick when you resize a screen in Edit layout.
+- **3DS style:** the Add button is blue and says Add, and the two buttons for the icon size show small and large tiles instead of - and +.
+- **Smoother:** the game menus do much less work in the background, and the border thickness slider follows your finger better.
+
+### Fixed
+- **Game menu sideways:** the card with the 3D picture (3DS style) no longer touches the bottom edge. On small phones the DS style gives the picture its full room, and labels no longer overlap.
+- **Thin screen borders:** the picture's corners no longer stick out of the frame's round corners, on every console.
+- **Vertical L/R** keep the same size whatever the border thickness, and stand beside the screen instead of partly under its frame.
+- **Loading screen:** the letters no longer change for a moment while a game opens.
+
 ## 1.35
 
 ### Added
