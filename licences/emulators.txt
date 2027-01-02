@@ -1,0 +1,35 @@
+POCKET PLAY - OPEN-SOURCE SOFTWARE
+
+Each part below belongs to its authors and has its own licence. The full texts follow.
+
+Gambatte (Game Boy, Game Boy Color)
+  Copyright (C) 2007-2014 Sindre Aamås and contributors. GNU GPL version 2.
+  https://github.com/libretro/gambatte-libretro (commit b14881d, unchanged)
+
+mGBA (Game Boy Advance)
+  Copyright (c) 2013-2026 Jeffrey Pfau and contributors. Mozilla Public License 2.0.
+  https://github.com/libretro/mgba (commit 7a12d6d, unchanged)
+
+gpSP (Game Boy Advance multiplayer)
+  Copyright (C) 2006 Exophase and contributors. GNU GPL version 2.
+  https://github.com/libretro/gpsp (commit 5819380, unchanged)
+
+melonDS DS 1.4.0 and melonDS (Nintendo DS), changed for Pocket Play
+  Copyright Jesse Talavera, Arisotura, the melonDS team and contributors. GNU GPL version 3.
+  https://github.com/JesseTG/melonds-ds (commit f394adba)
+  https://github.com/melonDS-emu/melonDS
+
+Azahar (Nintendo 3DS), changed for Pocket Play
+  Copyright Citra Emulator Project, Azahar Emulator Project and contributors. GNU GPL version 3.
+  https://github.com/azahar-emu/azahar (commit b354888d)
+
+Zakuro, 3dsrecomp and Pocket Native (Nintendo 3DS native mode), changed for Pocket Play
+  Copyright (c) 2026 fearkov, whovian. MIT License.
+  https://github.com/fearkov/zakuro  https://github.com/fearkov/3dsrecomp
+
+libretro API (libretro.h)
+  Copyright (C) 2010-2024 The RetroArch team. MIT License.
+
+The changes to melonDS DS and Azahar are in the source-changes folder of
+https://github.com/pocketplaydev/pocketplay-updates
+For the source code of any of these parts, write to supportpocketplay@gmail.com.
