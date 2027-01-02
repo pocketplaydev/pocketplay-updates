@@ -1,0 +1,271 @@
+diff --git a/src/citra_libretro/citra_libretro.cpp b/src/citra_libretro/citra_libretro.cpp
+index 54df4dc..d3b8598 100644
+--- a/src/citra_libretro/citra_libretro.cpp
++++ b/src/citra_libretro/citra_libretro.cpp
+@@ -647,6 +647,19 @@ void retro_unload_game() {
+     Core::System::GetInstance().Shutdown();
+ }
+ 
++/// Pocket Play: writes the caches that are otherwise only written when the game is unloaded (the
++/// Vulkan driver pipeline cache), since the app may end without unloading. Call it from the thread
++/// that runs retro_run, between frames.
++extern "C" RETRO_API void azahar_save_disk_caches(void) {
++    auto& system = Core::System::GetInstance();
++    if (!system.IsPoweredOn()) {
++        return;
++    }
++    if (auto* rasterizer = system.GPU().Renderer().Rasterizer()) {
++        rasterizer->SaveDiskResources();
++    }
++}
++
+ unsigned retro_get_region() {
+     return RETRO_REGION_NTSC;
+ }
+diff --git a/src/citra_libretro/core_settings.cpp b/src/citra_libretro/core_settings.cpp
+index c9c9464..3520267 100644
+--- a/src/citra_libretro/core_settings.cpp
++++ b/src/citra_libretro/core_settings.cpp
+@@ -11,6 +11,14 @@
+ #include "common/settings.h"
+ #include "core/hle/service/cfg/cfg.h"
+ 
++#include <atomic>
++
++#ifdef ENABLE_VULKAN
++namespace Vulkan {
++extern std::atomic_bool g_async_never_wait;   // video_core/renderer_vulkan/vk_rasterizer.cpp
++}
++#endif
++
+ namespace BaseKeys = Settings::HKeys;
+ 
+ namespace LibRetro {
+@@ -60,6 +68,8 @@ static constexpr const char* use_hw_shader = citra_setting(BaseKeys::use_hw_shad
+ static constexpr const char* use_shader_jit = citra_setting(BaseKeys::use_shader_jit);
+ static constexpr const char* shaders_accurate_mul = citra_setting(BaseKeys::shaders_accurate_mul);
+ static constexpr const char* use_disk_shader_cache = citra_setting(BaseKeys::use_disk_shader_cache);
++static constexpr const char* async_shader_compilation = citra_setting(BaseKeys::async_shader_compilation);
++static constexpr const char* async_never_wait = "citra_async_never_wait";
+ static constexpr const char* resolution_factor = citra_setting(BaseKeys::resolution_factor);
+ static constexpr const char* texture_filter = citra_setting(BaseKeys::texture_filter);
+ static constexpr const char* texture_sampling = citra_setting(BaseKeys::texture_sampling);
+@@ -376,6 +386,37 @@ static constexpr retro_core_option_v2_definition option_definitions[] = {
+         },
+         config::enabled
+     },
++    {
++        config::graphics::async_shader_compilation,
++        "Async Shader Compilation",
++        "Async Shaders",
++        "Build new shaders in the background instead of pausing the game (Vulkan only). "
++        "Removes most shader stutter; effects can be missing for a moment until their shader is ready.",
++        nullptr,
++        config::category::graphics,
++        {
++            { config::enabled, "Enabled" },
++            { config::disabled, "Disabled" },
++            { nullptr, nullptr }
++        },
++        config::enabled
++    },
++    {
++        config::graphics::async_never_wait,
++        "Never Wait For Shaders",
++        "Never Wait For Shaders",
++        "With async shaders, also skip small draws (menus, text boxes, sprites, full-screen "
++        "effects) until their shader is ready, instead of pausing for them. Removes the remaining "
++        "shader stutter; those things can be missing or flash for a moment the first time.",
++        nullptr,
++        config::category::graphics,
++        {
++            { config::enabled, "Enabled" },
++            { config::disabled, "Disabled" },
++            { nullptr, nullptr }
++        },
++        config::disabled
++    },
+     {
+         config::graphics::resolution_factor,
+         "Internal Resolution",
+@@ -998,6 +1039,16 @@ static void ParseGraphicsOptions(void) {
+         LibRetro::FetchVariable(config::graphics::use_disk_shader_cache, config::enabled) ==
+         config::enabled;
+ 
++    Settings::values.async_shader_compilation =
++        LibRetro::FetchVariable(config::graphics::async_shader_compilation, config::enabled) ==
++        config::enabled;
++
++#ifdef ENABLE_VULKAN
++    Vulkan::g_async_never_wait =
++        LibRetro::FetchVariable(config::graphics::async_never_wait, config::disabled) ==
++        config::enabled;
++#endif
++
+     auto resolution = LibRetro::FetchVariable(config::graphics::resolution_factor, "1");
+     Settings::values.resolution_factor = std::stoi(resolution);
+ 
+diff --git a/src/video_core/rasterizer_interface.h b/src/video_core/rasterizer_interface.h
+index 7846a8a..88b38b9 100644
+--- a/src/video_core/rasterizer_interface.h
++++ b/src/video_core/rasterizer_interface.h
+@@ -77,6 +77,10 @@ public:
+         return false;
+     }
+ 
++    /// Writes caches that are otherwise only written on shutdown (Vulkan: the driver pipeline
++    /// cache), for frontends that may end without a clean shutdown.
++    virtual void SaveDiskResources() {}
++
+     virtual void LoadDefaultDiskResources(
+         [[maybe_unused]] const std::atomic_bool& stop_loading,
+         [[maybe_unused]] const DiskResourceLoadCallback& callback) {}
+diff --git a/src/video_core/renderer_vulkan/vk_pipeline_cache.cpp b/src/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+index 675bb4c..c341716 100644
+--- a/src/video_core/renderer_vulkan/vk_pipeline_cache.cpp
++++ b/src/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+@@ -307,6 +307,7 @@ void PipelineCache::LoadDriverPipelineDiskCache(
+     cache_info.initialDataSize = cache_file_size;
+     cache_info.pInitialData = cache_data.data();
+     load_cache(true);
++    saved_driver_cache_size = cache_file_size;
+ }
+ 
+ void PipelineCache::SaveDriverPipelineDiskCache() {
+@@ -324,18 +325,38 @@ void PipelineCache::SaveDriverPipelineDiskCache() {
+     const auto cache_file_path =
+         fmt::format("{}{:016X}-{:X}{:X}.bin", cache_dir, program_id, vendor_id, device_id);
+ 
+-    FileUtil::IOFile cache_file{cache_file_path, "wb"};
+-    if (!cache_file.IsOpen()) {
+-        LOG_ERROR(Render_Vulkan, "Unable to open pipeline cache for writing");
+-        return;
+-    }
+-
+     const vk::Device device = instance.GetDevice();
+     const auto cache_data = device.getPipelineCacheData(*driver_pipeline_cache);
+-    if (cache_file.WriteBytes(cache_data.data(), cache_data.size()) != cache_data.size()) {
+-        LOG_ERROR(Render_Vulkan, "Error during pipeline cache write");
+-        return;
++    if (cache_data.size() == saved_driver_cache_size) {
++        return;   // nothing new since the last save
++    }
++
++    // Written to a temporary file first, so a process ended mid-write leaves the old cache intact
++    const std::string tmp_path = cache_file_path + ".tmp";
++    {
++        FileUtil::IOFile cache_file{tmp_path, "wb"};
++        if (!cache_file.IsOpen()) {
++            LOG_ERROR(Render_Vulkan, "Unable to open pipeline cache for writing");
++            return;
++        }
++        if (cache_file.WriteBytes(cache_data.data(), cache_data.size()) != cache_data.size()) {
++            LOG_ERROR(Render_Vulkan, "Error during pipeline cache write");
++            return;
++        }
+     }
++    if (!FileUtil::Rename(tmp_path, cache_file_path)) {
++        FileUtil::Delete(cache_file_path);
++        if (!FileUtil::Rename(tmp_path, cache_file_path)) {
++            LOG_ERROR(Render_Vulkan, "Unable to replace the pipeline cache");
++            return;
++        }
++    }
++    saved_driver_cache_size = cache_data.size();
++    LOG_INFO(Render_Vulkan, "Saved driver pipeline cache ({} KB)", cache_data.size() / 1024);
++}
++
++void PipelineCache::SaveCache() {
++    SaveDriverPipelineDiskCache();
+ }
+ 
+ void PipelineCache::LoadDiskCache(const std::atomic_bool& stop_loading,
+diff --git a/src/video_core/renderer_vulkan/vk_pipeline_cache.h b/src/video_core/renderer_vulkan/vk_pipeline_cache.h
+index 0efcdc5..18d392d 100644
+--- a/src/video_core/renderer_vulkan/vk_pipeline_cache.h
++++ b/src/video_core/renderer_vulkan/vk_pipeline_cache.h
+@@ -67,6 +67,9 @@ public:
+     void SwitchCache(u64 title_id, const std::atomic_bool& stop_loading = std::atomic_bool{false},
+                      const VideoCore::DiskResourceLoadCallback& callback = {});
+ 
++    /// Writes the driver pipeline cache now (normally only written on shutdown), if it grew
++    void SaveCache();
++
+     /// Returns true when the emulator crashed the last time it loaded the caches of the title
+     bool LoadCacheCrashed(u64 title_id) const;
+ 
+@@ -111,6 +114,7 @@ public:
+ 
+ private:
+     friend ShaderDiskCache;
++    std::size_t saved_driver_cache_size = 0;   ///< size of the driver cache last written or loaded
+ 
+     /// Loads the driver pipeline cache
+     void LoadDriverPipelineDiskCache(const std::atomic_bool& stop_loading = std::atomic_bool{false},
+diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.cpp b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+index 6b753b8..036d47b 100644
+--- a/src/video_core/renderer_vulkan/vk_rasterizer.cpp
++++ b/src/video_core/renderer_vulkan/vk_rasterizer.cpp
+@@ -21,6 +21,8 @@
+ 
+ namespace Vulkan {
+ 
++std::atomic_bool g_async_never_wait{false};
++
+ namespace {
+ 
+ MICROPROFILE_DEFINE(Vulkan_VS, "Vulkan", "Vertex Shader Setup", MP_RGB(192, 128, 128));
+@@ -148,6 +150,10 @@ void RasterizerVulkan::TickFrame() {
+     res_cache.TickFrame();
+ }
+ 
++void RasterizerVulkan::SaveDiskResources() {
++    pipeline_cache.SaveCache();
++}
++
+ void RasterizerVulkan::LoadDefaultDiskResources(
+     const std::atomic_bool& stop_loading, const VideoCore::DiskResourceLoadCallback& callback) {
+ 
+@@ -488,7 +494,11 @@ bool RasterizerVulkan::AccelerateDrawBatchInternal(bool is_indexed) {
+         SetupIndexArray();
+     }
+ 
+-    const bool wait_built = !async_shaders || regs.pipeline.num_vertices <= 6;
++    // Small draws (6 vertices or fewer: menus, text boxes, sprites, full-screen passes) normally
++    // wait for their pipeline even with async shaders; g_async_never_wait (Pocket Play's
++    // "Never wait for shaders") skips them too until their pipeline is ready.
++    const bool wait_built =
++        !async_shaders || (!g_async_never_wait && regs.pipeline.num_vertices <= 6);
+     if (!pipeline_cache.BindPipeline(pipeline_info, wait_built)) {
+         return true;
+     }
+diff --git a/src/video_core/renderer_vulkan/vk_rasterizer.h b/src/video_core/renderer_vulkan/vk_rasterizer.h
+index 3c7ebb5..2cb92df 100644
+--- a/src/video_core/renderer_vulkan/vk_rasterizer.h
++++ b/src/video_core/renderer_vulkan/vk_rasterizer.h
+@@ -4,6 +4,7 @@
+ 
+ #pragma once
+ 
++#include <atomic>
+ #include "video_core/rasterizer_accelerated.h"
+ #include "video_core/renderer_vulkan/vk_descriptor_update_queue.h"
+ #include "video_core/renderer_vulkan/vk_pipeline_cache.h"
+@@ -28,6 +29,9 @@ struct FramebufferConfig;
+ 
+ namespace Vulkan {
+ 
++/// Pocket Play: with async shaders, small draws also skip instead of waiting for their pipeline.
++extern std::atomic_bool g_async_never_wait;
++
+ struct ScreenInfo;
+ 
+ class Instance;
+@@ -47,6 +51,7 @@ public:
+     void TickFrame();
+     void LoadDefaultDiskResources(const std::atomic_bool& stop_loading,
+                                   const VideoCore::DiskResourceLoadCallback& callback) override;
++    void SaveDiskResources() override;
+ 
+     void DrawTriangles() override;
+     void FlushAll() override;
