@@ -1,0 +1,288 @@
+diff --git a/src/libretro/config/config.cpp b/src/libretro/config/config.cpp
+index 641ce91..e9d0b86 100644
+--- a/src/libretro/config/config.cpp
++++ b/src/libretro/config/config.cpp
+@@ -1027,7 +1027,7 @@ bool MelonDsDs::RegisterCoreOptions(CoreConfig& config) noexcept {
+     if (!dsiNandPaths.empty()) {
+         ZoneScopedN("MelonDsDs::config::set_core_options::init_dsi_nand_options");
+         // If we found at least one DSi NAND image...
+-        retro_core_option_v2_definition* dsiNandPathOption = find_if(definitions.begin(), definitions.end(), [](const auto& def) {
++        retro_core_option_v2_definition* dsiNandPathOption = find_if(definitions.data(), definitions.data() + definitions.size(), [](const auto& def) {
+             return string_is_equal(def.key, MelonDsDs::config::storage::DSI_NAND_PATH);
+         });
+ 
+@@ -1059,10 +1059,10 @@ bool MelonDsDs::RegisterCoreOptions(CoreConfig& config) noexcept {
+     if (!firmware.empty()) {
+         ZoneScopedN("MelonDsDs::config::set_core_options::init_firmware_options");
+         // If we found at least one firmware image...
+-        retro_core_option_v2_definition* firmwarePathOption = find_if(definitions.begin(), definitions.end(), [](const auto& def) {
++        retro_core_option_v2_definition* firmwarePathOption = find_if(definitions.data(), definitions.data() + definitions.size(), [](const auto& def) {
+             return string_is_equal(def.key, MelonDsDs::config::system::FIRMWARE_PATH);
+         });
+-        retro_core_option_v2_definition* firmwarePathDsiOption = find_if(definitions.begin(), definitions.end(), [](const auto& def) {
++        retro_core_option_v2_definition* firmwarePathDsiOption = find_if(definitions.data(), definitions.data() + definitions.size(), [](const auto& def) {
+             return string_is_equal(def.key, MelonDsDs::config::system::FIRMWARE_DSI_PATH);
+         });
+ 
+@@ -1088,7 +1088,7 @@ bool MelonDsDs::RegisterCoreOptions(CoreConfig& config) noexcept {
+     }
+     if(!macAddresses.empty()) {
+         ZoneScopedN("MelonDsDs::config::set_core_options::init_mac_address_options");
+-        retro_core_option_v2_definition* macAddressOption = find_if(definitions.begin(), definitions.end(), [](const auto& def) {
++        retro_core_option_v2_definition* macAddressOption = find_if(definitions.data(), definitions.data() + definitions.size(), [](const auto& def) {
+             return string_is_equal(def.key, MelonDsDs::config::network::MAC_ADDRESS_MODE);
+         });
+         retro_assert(macAddressOption != definitions.end());
+@@ -1117,7 +1117,7 @@ bool MelonDsDs::RegisterCoreOptions(CoreConfig& config) noexcept {
+         ZoneScopedN("MelonDsDs::config::set_core_options::init_adapter_options");
+         // If we successfully initialized PCap and got some adapters...
+         vector<AdapterData> availableAdapters = pcap->GetAdapters();
+-        retro_core_option_v2_definition* wifiAdapterOption = find_if(definitions.begin(), definitions.end(), [](const auto& def) {
++        retro_core_option_v2_definition* wifiAdapterOption = find_if(definitions.data(), definitions.data() + definitions.size(), [](const auto& def) {
+             return string_is_equal(def.key, MelonDsDs::config::network::DIRECT_NETWORK_INTERFACE);
+         });
+         retro_assert(wifiAdapterOption != definitions.end());
+diff --git a/src/libretro/config/parse.hpp b/src/libretro/config/parse.hpp
+index 0b0822b..260b689 100644
+--- a/src/libretro/config/parse.hpp
++++ b/src/libretro/config/parse.hpp
+@@ -56,7 +56,7 @@ namespace MelonDsDs {
+         if (value.empty()) return std::nullopt;
+ 
+         T parsed_number = 0;
+-        std::from_chars_result result = std::from_chars(value.begin(), value.end(), parsed_number);
++        std::from_chars_result result = std::from_chars(value.data(), value.data() + value.size(), parsed_number);
+ 
+         if (result.ec != std::errc()) return std::nullopt;
+         for (T t: list) {
+diff --git a/src/libretro/core/core.cpp b/src/libretro/core/core.cpp
+index df32f07..9a6bef2 100644
+--- a/src/libretro/core/core.cpp
++++ b/src/libretro/core/core.cpp
+@@ -1238,7 +1238,7 @@ void MelonDsDs::CoreState::CheatSet(unsigned index, bool enabled, std::string_vi
+ 
+     // NDS cheats are sequence of unsigned 32-bit integers, each of which is hex-encoded
+     auto end = std::cregex_iterator();
+-    for (auto i = std::cregex_iterator(code.cbegin(), code.cend(), _tokenSyntax); i != end; ++i) {
++    for (auto i = std::cregex_iterator(code.data(), code.data() + code.size(), _tokenSyntax); i != end; ++i) {
+         const std::csub_match& match = (*i)[0];
+         retro_assert(match.matched);
+         uint32_t token = 0;
+diff --git a/src/libretro/core/core.hpp b/src/libretro/core/core.hpp
+index bb52319..6dbfd02 100644
+--- a/src/libretro/core/core.hpp
++++ b/src/libretro/core/core.hpp
+@@ -97,6 +97,7 @@ namespace MelonDsDs {
+         std::optional<Packet> MpNextPacket() noexcept;
+         std::optional<Packet> MpNextPacketBlock() noexcept;
+         bool MpActive() const noexcept;
++        size_t MpActivePeers() noexcept;   // Pocket Play
+ 
+         void WriteNdsSave(std::span<const std::byte> savedata, uint32_t writeoffset, uint32_t writelen) noexcept;
+         void WriteGbaSave(std::span<const std::byte> savedata, uint32_t writeoffset, uint32_t writelen) noexcept;
+diff --git a/src/libretro/libretro.cpp b/src/libretro/libretro.cpp
+index b56f23a..d170ddc 100644
+--- a/src/libretro/libretro.cpp
++++ b/src/libretro/libretro.cpp
+@@ -20,6 +20,7 @@
+ // This must come before <GPU.h>!
+ #include "PlatformOGLPrivate.h"
+ 
++#include <bitset>
+ #include <cstddef>
+ #include <cstdlib>
+ #include <cstring>
+@@ -393,6 +394,12 @@ u16 Platform::MP_RecvReplies(u8* packets, u64 timestamp, u16 aidmask, void*) {
+     }
+     u16 ret = 0;
+     int loops = 0;
++    // Pocket Play: like melonDS's LAN code, stop once every connected player has answered. The
++    // game's aidmask can name more players than are here (the Union Room takes several), and
++    // waiting for those made every exchange run into the timeout.
++    const size_t peers = MelonDsDs::Core.MpActivePeers();
++    if (peers == 0) return 0;
++    uint32_t answered = 0;
+     while((ret & aidmask) != aidmask) {
+         std::optional<MelonDsDs::Packet> o_p = MelonDsDs::Core.MpNextPacketBlock();
+         if(!o_p.has_value()) {
+@@ -408,6 +415,8 @@ u16 Platform::MP_RecvReplies(u8* packets, u64 timestamp, u16 aidmask, void*) {
+         ret |= 1<<p.Aid();
+         memcpy(&packets[(p.Aid()-1)*1024], p.Data(), std::min(p.Length(), (uint64_t)1024));
+         loops++;
++        if (p.Sender() < 32) answered |= 1u << p.Sender();
++        if (std::bitset<64>((unsigned long long)answered).count() >= peers) break;
+     }
+     return ret;
+ }
+diff --git a/src/libretro/net/mp.cpp b/src/libretro/net/mp.cpp
+index caa185d..7d6efd3 100644
+--- a/src/libretro/net/mp.cpp
++++ b/src/libretro/net/mp.cpp
+@@ -15,7 +15,7 @@
+ */
+ #include "mp.hpp"
+ #include "environment.hpp"
+-#include <ctime>
++#include <chrono>
+ #include <libretro.h>
+ #include <retro_assert.h>
+ #include <retro_endianness.h>
+@@ -25,6 +25,13 @@ using namespace MelonDsDs;
+ // the player gets notified they are not supposed to use a VPN.
+ constexpr int SUCCESSIVE_TIMEOUTS_WARNING = 6;
+ constexpr long RECV_TIMEOUT_MS = 25;
++// Pocket Play changes, following melonDS's own LAN code (src/net/LAN.cpp):
++// - the wait is measured in real time (std::clock counted the processor time of every thread,
++//   so with the renderer and sound threads busy the real wait was much shorter than 25 ms);
++// - packets that sat unread too long are stale and dropped (melonDS: 16 ms; phones get a little more);
++// - RecvReplies stops once every connected player has answered (see libretro.cpp).
++constexpr long STALE_MS = 32;
++constexpr long PEER_ACTIVE_MS = 2000;
+ 
+ uint64_t swapToNetwork(uint64_t n) {
+     return swap_if_little64(n);
+@@ -106,6 +113,8 @@ void MpState::SetPollFn(retro_netpacket_poll_receive_t pollFn) noexcept {
+ void MpState::PacketReceived(const void *buf, size_t len, uint16_t client_id) noexcept {
+     retro_assert(IsReady());
+     Packet p = Packet::parsePk(buf, len);
++    p.SetOrigin(client_id);
++    _lastSeen[client_id] = p.Arrival();
+     if(p.PacketType() == Packet::Type::Cmd) {
+         _hostId = client_id;
+         //retro::debug("Host client id is {}", client_id);
+@@ -113,8 +122,22 @@ void MpState::PacketReceived(const void *buf, size_t len, uint16_t client_id) no
+     receivedPackets.push(std::move(p));
+ }
+ 
++void MpState::DropStale() noexcept {
++    const auto oldest = std::chrono::steady_clock::now() - std::chrono::milliseconds(STALE_MS);
++    while (!receivedPackets.empty() && receivedPackets.front().Arrival() < oldest)
++        receivedPackets.pop();
++}
++
++size_t MpState::ActivePeers() noexcept {
++    const auto since = std::chrono::steady_clock::now() - std::chrono::milliseconds(PEER_ACTIVE_MS);
++    size_t n = 0;
++    for (const auto& [id, t] : _lastSeen) if (t >= since) n++;
++    return n;
++}
++
+ std::optional<Packet> MpState::NextPacket() noexcept {
+     retro_assert(IsReady());
++    DropStale();
+     if(receivedPackets.empty()) {
+         _sendFn(RETRO_NETPACKET_FLUSH_HINT, NULL, 0, RETRO_NETPACKET_BROADCAST);
+         _pollFn();
+@@ -131,8 +154,15 @@ std::optional<Packet> MpState::NextPacket() noexcept {
+ 
+ std::optional<Packet> MpState::NextPacketBlock() noexcept {
+     retro_assert(IsReady());
++    DropStale();
+     if (receivedPackets.empty()) {
+-        for(std::clock_t start = std::clock(); std::clock() < (start + (RECV_TIMEOUT_MS * CLOCKS_PER_SEC / 1000));) {
++        _sendFn(RETRO_NETPACKET_FLUSH_HINT, NULL, 0, RETRO_NETPACKET_BROADCAST);
++        _pollFn();
++        // nobody else is here: nothing to wait for (melonDS returns at once too)
++        if (!receivedPackets.empty()) return NextPacket();
++        if (ActivePeers() == 0) return std::nullopt;
++        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(RECV_TIMEOUT_MS);
++        while (receivedPackets.empty() && std::chrono::steady_clock::now() < deadline) {
+             _sendFn(RETRO_NETPACKET_FLUSH_HINT, NULL, 0, RETRO_NETPACKET_BROADCAST);
+             _pollFn();
+             if(!receivedPackets.empty()) {
+diff --git a/src/libretro/net/mp.hpp b/src/libretro/net/mp.hpp
+index f6b5dfc..81094b0 100644
+--- a/src/libretro/net/mp.hpp
++++ b/src/libretro/net/mp.hpp
+@@ -17,6 +17,8 @@
+ #include <cstdint>
+ #include <queue>
+ #include <optional>
++#include <chrono>
++#include <map>
+ #include <vector>
+ #include <libretro.h>
+ 
+@@ -50,7 +52,15 @@ public:
+     };
+ 
+     std::vector<uint8_t> ToBuf() const;
++
++    // Pocket Play: who sent it and when it arrived (for dropping stale packets and for
++    // knowing when every connected player has answered)
++    uint16_t Sender() const noexcept { return _sender; }
++    std::chrono::steady_clock::time_point Arrival() const noexcept { return _arrival; }
++    void SetOrigin(uint16_t sender) noexcept { _sender = sender; _arrival = std::chrono::steady_clock::now(); }
+ private:
++    uint16_t _sender = 0xFFFF;
++    std::chrono::steady_clock::time_point _arrival{};
+     uint64_t _timestamp;
+     uint8_t _aid;
+     Packet::Type _type;
+@@ -66,7 +76,11 @@ public:
+     void SendPacket(const Packet &p) noexcept;
+     std::optional<Packet> NextPacket() noexcept;
+     std::optional<Packet> NextPacketBlock() noexcept;
++    // Pocket Play: how many other players were heard from in the last 2 seconds
++    size_t ActivePeers() noexcept;
+ private:
++    void DropStale() noexcept;
++    std::map<uint16_t, std::chrono::steady_clock::time_point> _lastSeen;
+     bool _warnedHighLatency = false;
+     int _timeoutCount = 0;
+     retro_netpacket_send_t _sendFn;
+diff --git a/src/libretro/platform/mp.cpp b/src/libretro/platform/mp.cpp
+index 30ee4c2..6f10b16 100644
+--- a/src/libretro/platform/mp.cpp
++++ b/src/libretro/platform/mp.cpp
+@@ -81,6 +81,10 @@ std::optional<MelonDsDs::Packet> MelonDsDs::CoreState::MpNextPacketBlock() noexc
+     return _mpState.NextPacketBlock();
+ }
+ 
++size_t MelonDsDs::CoreState::MpActivePeers() noexcept {
++    return _mpState.IsReady() ? _mpState.ActivePeers() : 0;
++}
++
+ bool MelonDsDs::CoreState::MpActive() const noexcept {
+     return _mpState.IsReady();
+ }
+diff --git a/src/libretro/retro/info.cpp b/src/libretro/retro/info.cpp
+index c55aa81..3684c87 100644
+--- a/src/libretro/retro/info.cpp
++++ b/src/libretro/retro/info.cpp
+@@ -21,12 +21,9 @@ Copyright 2023 Jesse Talavera-Greenberg
+ 
+ retro::GameInfo::GameInfo(const retro_game_info& info) noexcept :
+     _path(info.path ? info.path : ""),
+-    _data(info.data && info.size ? std::make_unique<std::byte[]>(info.size) : nullptr),
+-    _size(info.size),
++    _data(info.data && info.size ? static_cast<const std::byte*>(info.data) : nullptr),
++    _size(info.data ? info.size : 0),
+     _meta(info.meta ? info.meta : "")
+ {
+-    if (_data) {
+-        memcpy(_data.get(), info.data, info.size);
+-    }
+ }
+ 
+diff --git a/src/libretro/retro/info.hpp b/src/libretro/retro/info.hpp
+index f5e8175..0a85fbc 100644
+--- a/src/libretro/retro/info.hpp
++++ b/src/libretro/retro/info.hpp
+@@ -34,12 +34,14 @@ namespace retro {
+ 
+         std::string_view GetPath() const noexcept { return _path; }
+         std::span<const std::byte> GetData() const noexcept {
+-            return std::span(_data.get(), _size);
++            return std::span(_data, _size);
+         }
+         std::string_view GetMeta() const noexcept { return _meta; }
+     private:
+         std::string _path;
+-        std::unique_ptr<std::byte[]> _data;
++        // Pocket Play: the frontend's own buffer (a read-only file mapping that it keeps for the whole
++        // game), not a copy. The copy held a second 512 MB for Black 2 / White 2 on top of the cart's.
++        const std::byte* _data;
+         size_t _size;
+         std::string _meta;
+     };
