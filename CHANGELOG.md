@@ -2,6 +2,29 @@
 
 Every version of Pocket Play, newest first. Each version is a release on GitHub, and the app offers it as an update.
 
+## 1.38
+
+### Added
+- **New default button positions**, called Modern: large buttons at the height of your thumbs, L and R at the edges, and the picture as big as possible. They are made for portrait and for landscape on every console, after the arrangements of well-known emulators.
+  - DS and 3DS in landscape: a large top screen, with the touch screen beside it and the face buttons below that.
+  - DS in portrait: two screens of the same size.
+  - Game Boy and GBA: a larger picture between the buttons, in the console view and in Full screen.
+  - Layouts you arranged yourself stay exactly as they are. To go back, open ☰ → Controls → **Default button positions** and choose Classic.
+- **Edit layout by direction:** portrait and landscape are two layouts with a button each, and you can switch between them while editing. The phone turns with you.
+- **Separate screens: border.** Switch the frame around separate screens on or off and set how thick it is (☰ → Display). It is kept apart from the border of joined screens.
+- **Twelve new button styles:** Jelly, Arcade, Keycaps, Comic, Clay, Gemstone, Steel, Wood, Carbon, Galaxy, Hologram and Sketch. They cover the D-pad, L and R, Start and Select, and the 3DS Circle Pad too (☰ → Controls).
+- **App icon:** choose one of seven designs for your home screen (Settings → Look).
+- **Menu music:** pick one of seven tunes, let it match the menu style, or use a music file of your own (Settings → Sound).
+
+### Changed
+- **Screenshots** show that they were taken: the screen flashes, and a card shows the saved picture and where to find it.
+- Holding a game shows a clearer Settings button, which points at the game, and a clean ring around its icon.
+- **About** names every emulator and tool used in Pocket Play, with its authors and licence, and Licences has the full texts.
+
+### Fixed
+- The 3D picture of a game on the upper screen now shows the icon you chose for it.
+- Edit layout: fewer wrong “off the screen” warnings for A · B.
+
 ## 1.37
 
 ### Added
